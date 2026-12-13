@@ -1,0 +1,268 @@
+<%-include('header.ejs')%>
+<div class="orders-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+
+        <div>
+            <span class="header-tag">ADMIN DASHBOARD</span>
+            <h1>Today's Confirm Orders</h1>
+            <p>Manage and monitor all orders Confirm today.</p>
+        </div>
+
+        <div class="order-count">
+            <span>Total Confirm Orders</span>
+            <h2><%= today_all_confirm_orders.length %></h2>
+        </div>
+
+    </div>
+
+
+    <!-- Orders Table -->
+    <div class="table-card">
+
+        <div class="table-heading">
+            <div>
+                <h2>Recent Confirm Orders</h2>
+                <p>All customer orders placed today</p>
+            </div>
+
+            <span class="live-badge">
+                <span class="live-dot"></span>
+                Today's Confirm Orders
+            </span>
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Sr.No</th>
+                        <th>PRODUCT</th>
+                        <th>PRODUCT SIZE</th>
+                        
+                        <th>PRODUCT NAME</th>
+                        <th>CUSTOMER</th>
+                        <th>QTY</th>
+                        <th>PRICE</th>
+                        <th>ORDER DATE</th>
+                        <th>ADDRESS</th>
+                        <th>PINCODE</th>
+                        <th>ORDER STATUS</th>
+                        <th>PAYMENT</th>
+                        <!-- <th>PAYMENT ID</th> -->
+                        <th>Action</th>
+
+                    </tr>
+                </thead>
+
+            <tbody>
+
+                    <% if (today_all_confirm_orders.length > 0) { %>
+
+                        <% today_all_confirm_orders.forEach((order,index) => { %>
+
+                            <tr>
+                                <!-- Sr no  -->
+                                <td>
+                                    <span class="product-name">
+                                        <%= index+1 %>
+                                    </span>
+                                </td>
+
+                                <!-- Product Image -->
+                                <td>
+                                    <div class="product-image">
+                                        <img src="/images/<%= order.Product_folder %>/<%= order.Product_image %>"
+                                             alt="<%= order.Product_name %>">
+                                    </div>
+                                </td>
+
+                                 <!-- Product Size -->
+                                <td>
+                                    <span class="product-name">
+                                        <%= order.Product_size %>
+                                    </span>
+                                </td>
+                                
+
+                                
+
+
+                                <!-- Product Name -->
+                                <td>
+                                    <span class="product-name">
+                                        <%= order.Product_name %>
+                                    </span>
+                                </td>
+
+                                <!-- Customer -->
+                                <td>
+                                    <div class="customer-info">
+                                        <strong><%= order.customer_name %></strong>
+                                        <a href="tel:+91<%= order.customer_mobile %>" class="call-btn">
+                                            <i class="fa-solid fa-phone"></i> Call Now
+                                        </a>
+                                        <small><%= order.customer_mobile %></small>
+                                    </div>
+                                </td>
+
+
+                                <!-- Quantity -->
+                                <td>
+                                    <span class="qty-badge">
+                                        <%= order.Product_qty %>
+                                    </span>
+                                </td>
+
+
+                                <!-- Price -->
+                                <td>
+                                    <strong class="price">
+                                        ₹<%= order.Product_price %>
+                                    </strong>
+                                </td>
+
+
+                                <!-- Date -->
+                                <td>
+                                    <span class="date-text">
+                                       <%
+    var orderDate = String(order.Order_date);
+    var parts = orderDate.split(/[- :T]/);
+
+    var year = parts[0];
+    var month = parts[1];
+    var day = parts[2];
+
+    var hour = Number(parts[3]);
+    var minute = parts[4];
+    var second = parts[5];
+
+    var ampm = hour >= 12 ? 'PM' : 'AM';
+
+    var displayHour = hour % 12 || 12;
+
+    var formattedDate =
+        day + '/' + month + '/' + year + ' ' +
+        String(displayHour).padStart(2, '0') + ':' +
+        minute + ':' + second + ' ' + ampm;
+%>
+
+ Order Date: <%= formattedDate %>
+                                    </span>
+                                </td>
+
+
+                                <!-- Address -->
+                                <td>
+                                    <div class="address-text">
+                                        <%= order.customer_address %>
+                                    </div>
+                                </td>
+
+                                <!-- pincode -->
+                                <td>
+                                    <div class="address-text">
+                                        <%= order.user_pincode %>
+                                    </div>
+                                </td>
+
+
+                                <!-- Order Status -->
+                                <td>
+                                    
+
+                                        <% if(order.Order_status=='Confirm') { %>
+                                            <span class="status-badge" style="background-color:rgba(1, 204, 1, 0.925);">
+                                                <%= order.Order_status %>
+                                            </span>
+                                        <% } else{  %>
+                                        
+                                            <% } %>
+
+                                    
+                                </td>
+
+
+                                <!-- Payment Status -->
+                                <td>
+                                    <span class="payment-badge">
+
+                                        <%= order.Payment_status %>
+
+                                    </span>
+                                </td>
+
+
+                                <!-- Payment ID -->
+                                <!-- <td>
+                                    <a href="/admin/update_payment_status/<%= order.Order_id %>">
+                                    <button onclick="saveScrollPosition()" style="padding:3px;font-size:14px;width:60px;background-color:green;">
+                                        PAID
+                                    </button><br/>
+                                    </a>
+                                    <a href="/admin/unpaid_payment_status/<%= order.Order_id %>">
+                                    <button onclick="saveScrollPosition()" style="padding:3px;font-size:14px;width:60px;background-color:rgba(214, 44, 14, 0.788);margin-top:12px;">
+                                        UNPAID
+                                    </button>
+                                    </a>
+                                </td> -->
+                                <td>
+                            
+                            <a href="/admin/dispatched_order/<%= order.Order_id %>">
+                            <button title="Dispatched Order" onclick="saveScrollPosition()" style="background-color:rgba(25, 197, 53, 0.822);padding:5px;margin:3px;font-size:15px;border:2px solid green;">
+                                Order Dispatched
+                            </button>        
+                            </a>
+                        </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="10" class="empty-orders">
+                                <div class="empty-icon">📦</div>
+                                <h3>No Orders Today!</h3>
+                                <p>New orders will appear here.</p>
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="table-footer">
+            Showing <strong><%= today_all_confirm_orders.length %></strong> Confirm orders for today.
+        </div>
+
+    </div>
+
+    
+
+</div>
+<script>
+    function saveScrollPosition() {
+        sessionStorage.setItem('orderScrollPosition', window.scrollY);
+    }
+
+    window.addEventListener('load', function () {
+        var scrollPosition = sessionStorage.getItem('orderScrollPosition');
+
+        if (scrollPosition !== null) {
+            window.scrollTo(0, parseInt(scrollPosition));
+            sessionStorage.removeItem('orderScrollPosition');
+        }
+    });
+</script>
+<%-include('footer.ejs')%>

@@ -1,0 +1,212 @@
+<%-include('header.ejs')%>
+
+
+<div class="orders-container">
+
+    <h2 class="orders-title">All Customer Orders</h2>
+
+    <div class="orders-table-wrapper">
+
+        <table class="orders-table">
+
+            <thead>
+                <tr>
+                    <th>Sr.no</th>
+                    <th>Product Image</th>
+                    <th>Product Size</th>
+                    <th>Customer Name</th>
+                    <th>Customer Mobile / Message</th>
+                    <th>Product Name</th>
+                    <th>Product QTY</th>
+                    <th>Product Price</th>
+                    <th>Order Date</th>
+                    <th>Address</th>
+                    <th>Pincode</th>
+                    <th>Order Status</th>
+                    <th>Payment Status</th>
+                    <th>Payment ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% orders.forEach((order,index) => { %>
+
+                    <tr>
+                        <td><%= index+1 %></td>
+                        <td>
+                            <a href="https://res.cloudinary.com/sdz5u7v8/image/upload/<%= order.Product_folder %>/<%= order.Product_image %>" target="_blank">
+                                <img
+                                    style="height:100px;width:130px;object-fit:contain;"
+                                    src="/images/<%= order.Product_folder %>/<%= order.Product_image %>"
+                                    alt="<%= order.Product_name %>"
+                                />
+                            </a>
+                        </td>
+                        <td style="font-size:17px;"><%= order.Product_size %></td>
+
+
+                        <td><%= order.customer_name %></td>
+
+                        <td>
+                            <a href="tel:+91<%= order.customer_mobile %>" class="call-btn">
+                                <i class="fa-solid fa-phone"></i> Call Now <%= order.customer_name %>
+                            </a><br/>
+                            <a href="https://wa.me/91<%= order.customer_mobile %>?text=<%= encodeURIComponent(`🙏 *नमस्कार ${order.customer_name} जी,*\n\nआपण आमच्या *JS JENS POINT* वेबसाइटवरून खरेदी केल्याबद्दल आपले मनःपूर्वक धन्यवाद! ❤️\n\n🛍️ आपली ऑर्डर आम्हाला प्राप्त झाली आहे. ऑर्डर कन्फर्म करण्यासाठी कृपया खालील सूचनांचे पालन करावे.\n\n1️⃣ आपणास आपली ऑर्डर कन्फर्म करायची असल्यास कृपया ऑर्डरची संपूर्ण रक्कम आमच्या दुकानात जमा करावी.\n\n2️⃣ पेमेंट केल्यानंतर कृपया पेमेंटचा स्क्रीनशॉट आम्हाला WhatsApp वर पाठवावा. 📸\n\n3️⃣ पेमेंटची पुष्टी झाल्यानंतर आपली ऑर्डर लवकरात लवकर आपण दिलेल्या पत्त्यावर पाठवण्यात येईल. 🚚\n\n🎁 *विशेष सूचना:* आपल्या ऑर्डरवर कोणतेही अतिरिक्त डिलिव्हरी चार्जेस आकारले जाणार नाहीत. डिलिव्हरी पूर्णपणे मोफत असेल.\n\n📍 आपल्याला डिलिव्हरीचा पत्ता बदलायचा असल्यास कृपया आम्हाला आधीच कळवावे.\n\nआपल्या सहकार्याबद्दल धन्यवाद! 🙏\n\n*JS JENS POINT*\n_आपला विश्वास, आमची जबाबदारी!_ ❤️`) %>"
+                            class="whatsapp-btn"
+                            target="_blank">
+
+                               <span>
+                                 <i class="fa-brands fa-whatsapp"></i>
+                                WhatsApp <%= order.customer_name %>
+                               </span>
+
+                            </a><br/>
+                            <%= order.customer_mobile %>
+                        </td>
+
+                        <td><%= order.Product_name %></td>
+
+                        <td><%= order.Product_qty %></td>
+
+
+                        <td><span style="background-color:rgba(21, 207, 21,0.3);padding:4px;border-radius:20px;color:green;">
+                            ₹ <%= order.Product_price %>
+                        </span></td>
+
+                        <td>
+                            <%
+    var orderDate = String(order.Order_date);
+    var parts = orderDate.split(/[- :T]/);
+
+    var year = parts[0];
+    var month = parts[1];
+    var day = parts[2];
+
+    var hour = Number(parts[3]);
+    var minute = parts[4];
+    var second = parts[5];
+
+    var ampm = hour >= 12 ? 'PM' : 'AM';
+
+    var displayHour = hour % 12 || 12;
+
+    var formattedDate =
+        day + '/' + month + '/' + year + ' ' +
+        String(displayHour).padStart(2, '0') + ':' +
+        minute + ':' + second + ' ' + ampm;
+%>
+
+ Order Date: <%= formattedDate %>
+                        </td>
+
+                        <td><%= order.customer_address %></td>
+                        <td>
+                            pincode <b>
+                                <%= order.Customer_pincode %>
+                            </b>
+                        </td>
+
+                        <td>
+                            
+                            <% if(order.Order_status=='Confirm'){ %>
+                                <span class="order-status" style="background-color:rgb(253, 174, 27);color:white;">
+                                <%= order.Order_status %>
+                            </span>
+                            <% } else if(order.Order_status=='Order Dispatched'){ %>
+                                <span class="order-status" style="background-color:green;color:white;">
+                                <%= order.Order_status %>
+                            </span>
+                            <% }else if(order.Order_status=='Booked') { %>
+                                <span class="order-status" style="background-color:rgb(235, 57, 12);color:white;">
+                                <%= order.Order_status %>
+                            </span>
+                                <% } %>
+                        </td>
+
+                        <td>
+                                    
+                                    <% if(order.Payment_status=='PAID') {%>
+                                        <span class="payment-badge" style="background-color:rgba(15, 211, 15,0.5);">
+
+                                        PAID
+
+                                    </span>
+                                    <% } else { %>
+
+                                        <span class="payment-badge" style="background-color:rgba(214, 50, 9,0.5);">
+
+                                        UNPAID
+
+                                    </span>
+
+                                        <% } %>
+                        </td>
+
+                        <td>
+                            <a href="/admin/update_payment_status/<%= order.Order_id %>">
+                            <button onclick="saveScrollPosition()" style="padding:3px;font-size:14px;width:60px;background-color:green;">
+                                    PAID
+                            </button><br/>
+                            </a>
+                            <a href="/admin/unpaid_payment_status/<%= order.Order_id %>">
+                            <button onclick="saveScrollPosition()" style="padding:3px;font-size:14px;width:60px;background-color:rgba(214, 44, 14, 0.788);margin-top:12px;">
+                                    UNPAID
+                            </button>
+                                </a>
+                        </td>
+                        
+                        
+
+                        <td>
+                            <a href="/admin/delete_order/<%= order.Order_id %>">
+                                <i title="Delete order" onclick="saveScrollPosition()" style="font-size:17px;color:red;" class="fa fa-trash"></i>
+                                
+                            </a><br>
+                              <% if(order.Order_status=="Booked"){ %>
+                                <a href="/admin/confirm_order/<%= order.Order_id %>">
+                                    <button title="Confirm Order" onclick="saveScrollPosition()" style="background-color:orange;padding:5px;margin:3px;font-size:15px;border:2px solid rgb(243, 131, 4);">
+                                        Confirm Order
+                                    </button>        
+                                </a>
+                            <% } else if(order.Order_status=="Confirm") {%>
+                                <a href="/admin/dispatched_order/<%= order.Order_id %>">
+                            <button title="Dispatched Order" onclick="saveScrollPosition()" style="background-color:rgba(25, 197, 53, 0.822);padding:5px;margin:3px;font-size:15px;border:2px solid green;">
+                                Order Dispatched
+                            </button>        
+                            </a>
+                            <% }else {%>
+
+                            <% } %>
+                        </td>
+
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+    function saveScrollPosition() {
+        sessionStorage.setItem('orderScrollPosition', window.scrollY);
+    }
+
+    window.addEventListener('load', function () {
+        var scrollPosition = sessionStorage.getItem('orderScrollPosition');
+
+        if (scrollPosition !== null) {
+            window.scrollTo(0, parseInt(scrollPosition));
+            sessionStorage.removeItem('orderScrollPosition');
+        }
+    });
+</script>
+
+
+<%-include('footer.ejs')%>

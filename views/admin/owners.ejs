@@ -1,0 +1,57 @@
+<%-include('header.ejs')%>
+<div class="table-responsive">
+    <table class="admin-table">
+    <thead>
+        <tr>
+            <th>Sr.No</th>
+            <th>Admin Photo</th>
+            <th>Admin Name</th>
+            <th>Admin Email</th>
+            <th>Admin Mobile</th>
+            <th>Added Date</th>
+            <th>Password</th>
+            <th>Admin Role</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <% all_admin.forEach((admin, index) => { %>
+            <tr>
+                <td><%= index + 1 %></td>
+
+                <td>
+                    <a href="/images/ecommerce/admin_users/<%= admin.Admin_photo %> %>" target="_blank">
+                        <img style="height:55px;width:55px;" src="/images/ecommerce/admin_users/<%= admin.Admin_photo %> %>" class="admin-img" alt="Owner Image">
+                    </a>
+                </td>
+
+                <td><%= admin.Admin_name %></td>
+                <td><%= admin.Admin_email %></td>
+                <td><%= admin.Admin_mobile %></td>
+                <td><%= admin.Admin_added_date %></td>
+                <td><%= admin.Admin_password %></td>
+                <td>
+                    <span class="role-badge <%= admin.Admin_role === 'Owner' ? 'owner' : 'admin' %>">
+                        <%= admin.Admin_role %>
+                    </span>
+                </td>
+
+                <td>
+                    <a href="/admin/create_admin/<%= admin.Aid %>" style="background-color:rgb(233, 131, 16);" class="edit-btn" 
+                        onclick="return confirm('Are You Sure <%= admin.Admin_name %> Create Employee')"
+                        >
+                        Create Employee
+                    </a>
+                    <a href="/admin/delete_admin/<%= admin.Aid %>/<%= admin.Admin_photo %>" class="delete-btn"
+                        onclick="return confirm('Are You Sure Delete <%= admin.Admin_name %> Owner')"
+                        >
+                        Delete Owner</a>
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+</div>
+<%-include('footer.ejs')%>
+

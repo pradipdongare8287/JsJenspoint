@@ -1,0 +1,338 @@
+<%-include('header.ejs') %>
+
+
+<!-- DASHBOARD STATS -->
+<div class="admin-stats-grid" style="background:linear-gradient(to right, #31486d 0%, #12305f 100%);border-radius:10px;padding:10px;">
+
+        <!-- TOTAL INCOME -->
+    <div class="admin-stats-card" style="background-color:#0d8a7e;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #0d8a7e'" 
+    onmouseout="this.style.boxShadow='none'">
+
+            <div class="admin-stats-info">
+
+                <p style="color:rgb(12, 219, 57);font-size:20px;">Total Income ₹</p>
+
+                <h2 class="counter" style="color:rgb(7, 228, 7);">
+                    <span>
+                        <%= total_income.Total_Income %>
+                    </span>
+                </h2>
+
+            </div>
+
+            <div class="admin-stats-icon orders-icon">
+                <i style="color:green;" class="fa-sharp fa-solid fa-wallet"></i>
+            </div>
+
+    </div>
+    
+    <!-- TOTAL ORDERS -->
+    <div class="admin-stats-card" style="background-color:#0d8a7e;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #0d8a7e'" 
+    onmouseout="this.style.boxShadow='none'">
+
+            <div class="admin-stats-info">
+
+                <p style="color:white;">Total Orders</p>
+
+                <h2 class="counter" style="color:white;">
+                    <%= order_count.total_order %>
+                </h2>
+
+            </div>
+
+            <div class="admin-stats-icon orders-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+
+    </div>
+    
+
+    <!-- TOTAL PRODUCTS -->
+    <div class="admin-stats-card" style="background-color:#ed9309;"
+
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #ed9309'" 
+    onmouseout="this.style.boxShadow='none'">
+
+        <div class="admin-stats-info">
+            <p style="color:white;">All Products</p>
+            <h2 class="counter" style="color:white;"><%=total_product_count.total_product%></h2>
+        </div>
+
+        <div class="admin-stats-icon products-icon">
+            <i class="fa-solid fa-box"></i>
+        </div>
+    </div>
+
+    <!-- TOTAL MESSAGES -->
+    <div class="admin-stats-card" style="background-color:#116c65;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #116c65'" 
+    onmouseout="this.style.boxShadow='none'">
+
+        <div class="admin-stats-info">
+            <p style="color:white;">Total Messages</p>
+            <h2 class="counter" style="color:white;"><%=total_message_count.total_message%></h2>
+        </div>
+
+        <div class="admin-stats-icon messages-icon">
+            <i class="fa-solid fa-envelope"></i>
+        </div>
+    </div>
+
+    <!-- TOTAL USERS -->
+    <div class="admin-stats-card" style="background-color:#f15874;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #f15874'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <p style="color:white;">Total Users</p>
+            <h2 class="counter" style="color:white;"><%=total_user_count.total_users%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i class="fa-solid fa-users"></i>
+        </div>
+    </div>
+
+    <!-- PENDING MESSAGE -->
+    <div class="admin-stats-card" style="background-color:#3276f1;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #3276f1'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <p style="color:white;">Pending Messages</p>
+            <h2 class="counter" style="color:white;"><%=pending_message_count.pending_message%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i style="color:blue;" class="fa-solid fa-hourglass-half"></i>
+        </div>
+    </div>
+
+    <!-- TRENDING PRODUCT -->
+    <div class="admin-stats-card" style="background-color:#5956eb;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #5956eb'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <b><p style="color:white;">Aarmani Products</p></b>
+            <h2 class="counter" style="color:white;"><%=total_trending.trending_product%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i style="color:rgba(233, 144, 10, 0.959);" class="fa-solid fa-fire"></i>
+        </div>
+    </div>
+
+    <!-- All PRODUCT -->
+    <!-- <div class="admin-stats-card" style="background-color:#f1d357;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #f1d357'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <b><p style="color:white;">All Products</p></b>
+            <h2 class="counter" style="color:white;"><%=all_product.total_product%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i class="fa-solid fa-layer-group"></i>
+        </div>
+    </div> -->
+
+    <!-- FASHION PRODUCT -->
+    <div class="admin-stats-card" style="background-color:#18beaa;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #18beaa'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <b><p style="color:white;">Shirts Products</p></b>
+            <h2 class="counter" style="color:white;"><%=total_fashion_product.fashion_product%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i style="color:orange;" class="fa-solid fa-shirt"></i>
+        </div>
+    </div>
+
+     <!-- ELECTRONICS PRODUCT -->
+    <div class="admin-stats-card" style="background-color:#536277;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #536277'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <b><p style="color:white;">Jeans Products</p></b>
+            <h2 class="counter" style="color:white;"><%=total_electronics_product.electronics_product%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i style="color:gray;" class="fa-solid fa-laptop"></i>
+        </div>
+    </div>
+
+     <!-- BEAUTY PRODUCT -->
+    <div class="admin-stats-card" style="background-color:#17f58d;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #17f58d'" 
+    onmouseout="this.style.boxShadow='none'">
+        <div class="admin-stats-info">
+            <b><p style="color:white;">Linan Products</p></b>
+            <h2 class="counter" style="color:white;"><%=total_beauty_product.beauty_product%></h2>
+        </div>
+
+        <div class="admin-stats-icon users-icon">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+    </div>
+
+    
+
+    <!-- TOTAL TODAY ONLINE INCOME  -->
+    <div class="admin-stats-card" style="background-color:#0b1ec7;"
+    onmouseover="this.style.boxShadow='0px 0px 20px 4px #0b1ec7'" 
+    onmouseout="this.style.boxShadow='none'">
+
+            <div class="admin-stats-info">
+
+                <p style="color:white;font-size:15px;">Phonepay Total Income Paid (इथे दिसणारी अमाउंट हि ऑर्डर चे स्टेट्स पेड केल्यावरती दिसते फक्त आजची)
+                    <span style="color:rgb(6, 223, 6);">
+                        
+                    </span>
+                </p>
+
+                <h2 class="counter" style="color:rgb(14, 212, 14);">
+                    <%= today_payment_count.Today_Total_Payment %>  
+                </h2>
+
+            </div>
+
+            <div class="admin-stats-icon orders-icon">
+                    <img src="data:image/jpeg;base64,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"
+                            alt="PhonePe"
+                            width="40"
+                            height="38">
+            </div>
+
+        </div>
+
+    
+
+</div>
+ 
+
+<!-- RECENT ORDERS SECTION -->
+<div class="admin-dashboard-bottom">
+
+    <!-- RECENT ORDERS -->
+    <div class="admin-dashboard-panel">
+
+        <div class="admin-panel-header">
+            <h3>Recent Orders</h3>
+            <a href="/admin/all_orders">View All</a>
+        </div>
+
+        <div class="admin-order-list">
+
+            <% for(var i=0;i<total_letest_order.length;i++) {%>
+            <div class="admin-order-item">
+                <div>
+                    <!-- <h4>Customer Name :- <%=total_letest_order[i].Product_name%></h4> -->
+                    <h4>Product Name :- <%=total_letest_order[i].Product_name%></h4>
+                    <h4>Order Payment Id :- <%=total_letest_order[i].Payment_id%></h4>
+                    <p>Product Price: <%=total_letest_order[i].Product_price%></p>
+                </div>
+                <span class="order-status pending" style="color:green;background-color:rgba(27, 241, 27,0.3);"><%=total_letest_order[i].Order_status%></span>
+            </div>
+            <% } %>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <div class="admin-dashboard-panel">
+
+        <div class="admin-panel-header">
+            <h3>Quick Actions</h3>
+        </div>
+
+        <div class="admin-quick-actions">
+
+            <a href="/admin/add_product">
+                <i class="fa-solid fa-plus"></i>
+                Add Product
+            </a>
+            
+            <% if(Owner=='Owner'){ %>
+               <a href="/admin/add_new_admin_user_product">
+                <i class="fa-solid fa-plus"></i>
+                Add New User
+            </a>
+            <% } else { %>
+
+            <% } %>
+            <a href="/admin/add_category">
+                <i class="fa-solid fa-list"></i>
+                Add Category
+            </a>
+
+            <a href="/admin/all_orders">
+                <i class="fa-solid fa-cart-shopping"></i>
+                Manage Orders
+            </a>
+
+            
+            <% if(Owner=='Owner'){ %>
+               <a href="/admin/all_messages">
+                <i class="fa-solid fa-envelope"></i>
+                View Messages
+                </a>
+            <% } else { %>
+
+            <% } %>
+
+
+            
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const counters = document.querySelectorAll(".counter");
+
+    counters.forEach(counter => {
+
+        const target = parseInt(counter.innerText.trim());
+
+        if (isNaN(target) || target <= 0) return;
+
+        let startTime = null;
+        const duration = 900;
+
+        function animate(currentTime) {
+
+            if (!startTime) startTime = currentTime;
+
+            const progress = Math.min(
+                (currentTime - startTime) / duration, 1
+            );
+
+            counter.innerText = Math.floor(target * progress);
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                counter.innerText = target;
+            }
+        }
+
+        requestAnimationFrame(animate);
+
+    });
+
+});
+</script>
+
+
+ 
+<%-include('footer.ejs') %>

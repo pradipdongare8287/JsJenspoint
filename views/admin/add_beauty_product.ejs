@@ -1,0 +1,182 @@
+<%-include('header.ejs') %>
+<div class="beauty-form-container">
+
+    <div class="beauty-form-header">
+        <div class="beauty-header-icon">
+            <i class="fa-solid fa-spa"></i>
+        </div>
+
+        <div>
+            <h2>लिनन प्रॉडक्ट्स जोडा</h2>
+            <p>Enter Linan product details below</p>
+        </div>
+    </div>
+
+    <form action="/admin/add_new_beauty_product"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <div class="beauty-form-grid">
+
+            <!-- Product Status -->
+            <div class="beauty-form-group">
+                <label>Product Status</label>
+                <input type="text" name="Product_Status" placeholder="Enter Product Status (popular , New , Best Seller)"/>
+            </div>
+
+            <!-- Product Image -->
+            <div class="beauty-form-group">
+                <label>Product Image</label>
+                <input type="file"
+                       name="product_img"
+                       accept="image/*"
+                       required>
+            </div>
+
+            <!-- Product Category -->
+            <!-- <div class="beauty-form-group">
+                <label>Product Category</label>
+                <select name="product_category" required>
+                    <option value="">Select Linan Category</option>
+                    <option value="Plain">Plain</option>
+                    <option value="Lining Linan Shirt">Lining Linan Shirt</option>
+                    <option value="Checks Linan">Checks Linan</option>
+                    <option value="Spatch Linan">Spatch Linan</option>
+                    
+                </select>
+            </div> -->
+
+            <!-- Product Name -->
+            <div class="beauty-form-group">
+                <label>Product Name</label>
+                <input type="text"
+                       name="product_name"
+                       placeholder="Enter product name"
+                       required>
+            </div>
+
+            <!-- Brand -->
+            <!-- <div class="beauty-form-group">
+                <label>Product Brand</label>
+                <input type="text"
+                       name="product_brand"
+                       placeholder="Example: Lakme, Mamaearth"
+                       >
+            </div> -->
+
+            <!-- Rating -->
+            <!-- <div class="beauty-form-group">
+                <label>Product Rating</label>
+                <input type="number"
+                       name="product_rating"
+                       min="0"
+                       max="5"
+                       step="0.1"
+                       placeholder="Example: 4.5"
+                       >
+            </div> -->
+
+            <!-- Reviews -->
+            <!-- <div class="beauty-form-group">
+                <label>Product Reviews</label>
+                <input type="number"
+                       name="product_reviews"
+                       min="0"
+                       placeholder="Enter review count"
+                       >
+            </div> -->
+
+            <!-- New Price -->
+            <div class="beauty-form-group">
+                <label>Product New Price (₹)</label>
+                <input type="number"
+                       name="product_new_price"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter new price"
+                       required>
+            </div>
+
+            <!-- Old Price -->
+            <!-- <div class="beauty-form-group">
+                <label>Product Old Price (₹)</label>
+                <input type="number"
+                       name="product_old_price"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter old price"
+                       required>
+            </div> -->
+
+            <!-- Quantity -->
+             <div class="beauty-form-group">
+                <label>Product Qty</label>
+                <input type="number"
+                       name="Product_qty"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter Product Qty"
+                       required>
+            </div>
+                       <!-- Product Colour -->
+            <!-- <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <h3>Add Colors</h3>
+
+                <label><input type="checkbox" name="product_color" value="Black"> Black</label>
+                <label><input type="checkbox" name="product_color" value="White"> White</label>
+                <label><input type="checkbox" name="product_color" value="Blue"> Blue</label>
+                <label><input type="checkbox" name="product_color" value="Red"> Red</label>
+                <label><input type="checkbox" name="product_color" value="Green"> Green</label>
+                <label><input type="checkbox" name="product_color" value="Grey"> Grey</label>
+                <label><input type="checkbox" name="product_color" value="Yellow"> Yellow</label>
+                <label><input type="checkbox" name="product_color" value="Navy Blue"> Navy Blue</label>
+
+            </div> -->
+            <!-- Product Size -->
+            <div style="margin-top:15px;">
+
+                <label style="display:block; margin-bottom:8px;">Product Size</label>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+
+                    <label><input type="checkbox" name="product_size" value="S"> S</label>
+                    <label><input type="checkbox" name="product_size" value="M"> M</label>
+                    <label><input type="checkbox" name="product_size" value="L"> L</label>
+                    <label><input type="checkbox" name="product_size" value="XL"> XL</label>
+                    <label><input type="checkbox" name="product_size" value="XXL"> XXL</label>
+                    <label><input type="checkbox" name="product_size" value="3XL"> 3XL</label>
+                    <label><input type="checkbox" name="product_size" value="4XL"> 4XL</label>
+
+                </div>
+            </div>
+
+            <!-- Description -->
+            <!-- <div class="beauty-form-group beauty-full-width">
+                <label>Product Description</label>
+                <textarea name="product_description"
+                          rows="4"
+                          placeholder="Enter product description"
+                          ></textarea>
+            </div> -->
+            
+
+        </div>
+
+        <div class="beauty-form-buttons">
+
+            <button type="submit"  class="beauty-submit-btn">
+                <i class="fa-solid fa-plus"></i>
+                Add New Linen Product
+            </button>
+
+            <button type="reset" class="beauty-reset-btn">
+                <i class="fa-solid fa-rotate-left"></i>
+                Reset
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+<%-include('footer.ejs') %>

@@ -1,0 +1,210 @@
+<%-include('header.ejs')%>
+<div class="add-product-container">
+
+    <div class="add-product-header">
+        <h2>नवीन अरमानी पँट जोडा</h2>
+        <p>Add new trending  product details to your online store</p>
+    </div>
+
+    <form action="/admin/save_trending_product" method="POST"
+          enctype="multipart/form-data">
+
+        <div class="add-product-form">
+
+            <!-- PRODUCT STATUS -->
+            <!-- <div class="form-group">
+                <label for="product_status">Product Discount</label>
+
+                <input type="number"
+                       name="product_discount"
+                       id="new_price"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter Product Discount"
+                       >
+            </div> -->
+
+            <!-- PRODUCT IMAGE -->
+            <div class="form-group">
+                <label for="product_img">Product Image</label>
+
+                <input type="file"
+                       name="product_img"
+                       id="product_img"
+                       accept="image/*"
+                       required>
+            </div>
+
+            <!-- PRODUCT CATEGORY -->
+            <!-- <div class="form-group">
+                <label for="product_category">Product Category</label>
+
+                <select name="product_category"
+                        id="product_category"
+                        required>
+
+                    <option value="">Select Category</option>
+                    <option value="Checks Shirt">Checks Shirt</option>
+                    <option value="Lining Shirt">Lining Shirt</option>
+                    <option value="Plain Shirt">Plain Shirt</option>
+                    <option value="Spatch Shirt">Spatch Shirt</option>
+                    <option value="Paper Cottan">Paper Cottan</option>
+                    <option value="Full Size Jens">Full Size Jens</option>
+                    <option value="Full Size Jens">Cut Size Jens</option>
+                    <option value="Black Aarmani">Black Aarmani</option>
+                </select>
+            </div> -->
+            <!-- PRODUCT COLOUR -->
+<!-- <div class="form-group">
+    <label>Product Colour</label>
+
+    <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:10px;">
+
+        <label>
+            <input type="checkbox" name="product_color" value="Black">
+            Black
+        </label>
+
+        <label>
+            <input type="checkbox" name="product_color" value="Blue">
+            Blue
+        </label>
+
+        <label>
+            <input type="checkbox" name="product_color" value="White">
+            White
+        </label>
+
+        <label>
+            <input type="checkbox" name="product_color" value="Grey">
+            Grey
+        </label>
+
+        <label>
+            <input type="checkbox" name="product_color" value="Red">
+            Red
+        </label>
+
+        <label>
+            <input type="checkbox" name="product_color" value="Green">
+            Green
+        </label>
+
+        <label>
+            <input type="checkbox" name="product_color" value="Navy Blue">
+            Navy Blue
+        </label>
+
+    </div>
+</div> -->
+
+            <!-- PRODUCT NAME -->
+            <div class="form-group">
+                <label for="product_name">Product Name</label>
+
+                <input type="text"
+                       name="product_name"
+                       id="product_name"
+                       placeholder="Enter product name"
+                       required>
+            </div>
+
+            <!-- PRODUCT RATING -->
+            <!-- <div class="form-group">
+                <label for="product_rating">Product Rating</label>
+
+                <input type="number"
+                       name="product_rating"
+                       id="product_rating"
+                       min="0"
+                       max="5"
+                       step="0.1"
+                       placeholder="Example: 4.5"
+                       >
+            </div> -->
+
+            <!-- PRODUCT REVIEWS -->
+            <!-- <div class="form-group">
+                <label for="product_reviews">Product Reviews</label>
+
+                <input type="number"
+                       name="product_reviews"
+                       id="product_reviews"
+                       min="0"
+                       placeholder="Number of reviews"
+                       >
+            </div> -->
+
+            <!-- NEW PRICE -->
+            <div class="form-group">
+                <label for="new_price">New Price (₹)</label>
+
+                <input type="number"
+                       name="new_price"
+                       id="new_price"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter new price"
+                       required>
+            </div>
+
+            <!-- OLD PRICE -->
+            <!-- <div class="form-group">
+                <label for="old_price">Old Price (₹)</label>
+
+                <input type="number"
+                       name="old_price"
+                       id="old_price"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter old price"
+                       required>
+            </div> -->
+
+            <!-- Product Qty -->
+            <div class="form-group">
+                <label for="Produt_qty">Product Qty</label>
+
+                <input type="number"
+                       name="Product_qty"
+                       id="Produt_qty"
+                       min="0"
+                       step="0.01"
+                       placeholder="Enter Product Qty"
+                       required>
+            </div>
+            <!-- Product Size -->
+            <div style="margin-top:15px;">
+
+                <label style="display:block; margin-bottom:8px;">Product Size</label>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+
+                    <label><input type="checkbox" name="product_size" value="28">28</label>
+                    <label><input type="checkbox" name="product_size" value="30">30</label>
+                    <label><input type="checkbox" name="product_size" value="32">32</label>
+                    <label><input type="checkbox" name="product_size" value="34">34</label>
+                    <label><input type="checkbox" name="product_size" value="36">36</label>
+                    
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FORM BUTTONS -->
+        <div class="add-product-buttons">
+            <button type="submit" class="save-product-btn">
+                <i class="fa-solid fa-plus"></i>
+                Add New Aarmani Product
+            </button>
+
+            <button type="reset" class="reset-product-btn">
+                Reset Form
+            </button>
+        </div>
+
+    </form>
+
+</div>
+<%-include('footer.ejs')%>

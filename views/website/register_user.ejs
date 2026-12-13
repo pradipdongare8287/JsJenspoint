@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Registration Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="website/register.css">
+</head>
+
+<body>
+
+    <div class="registration-container">
+
+        <h2>User Registration</h2>
+
+        <form action="/save_user" onsubmit="return confirm('Are You Sure Register Your Account')" method="POST">
+
+            <!-- User Name -->
+            <label>आपले नाव टाका</label>
+            <input type="text"
+                   name="user_name"
+                   placeholder="Enter your name"
+                   required>
+
+            <!-- User Email -->
+            <label>आपला इमेल टाका</label>
+            <input type="email"
+                   name="user_email"
+                   placeholder="Enter your email"
+                   required>
+
+            <% if(warning=='Please Enter Other Email This Email Is Used'){ %>
+                <span class="warning-message"><%=warning%></span>
+            <% } else{ %>
+
+            <% } %>
+            <br/><br/>
+
+            <!-- User Password -->
+            <label>आपला पासवर्ड टाका</label>
+            <input type="password"
+                   name="user_password"
+                   placeholder="Enter your password"
+                   required
+                   >
+
+            <!-- User Mobile -->
+            <label>आपला मोबाईल नंबर टाका</label>
+            <input type="tel"
+                   name="user_mobile"
+                   placeholder="Enter mobile number"
+                   pattern="[0-9]{10}"
+                   maxlength="10"
+                   oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                   required>
+
+
+                   <!-- User पिन code -->
+            <label>आपला पिनकोड / पोस्टल कोड टाका</label>
+            <input type="tel"
+                   name="user_pincode"
+                   placeholder="Enter Your PIN CODE / POSTAL CODE"
+                   pattern="[0-9]{6}"
+                   maxlength="6"
+                   oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                   required>
+
+                   
+
+            <!-- User Address -->
+            <label>तुमचा पत्ता टाका</label>
+            <textarea name="user_address"
+                      placeholder="पत्ता टाकण्यापूर्वी, कृपया तुमच्या जवळ पोस्ट ऑफिस उपलब्ध आहे की नाही याची खात्री करा. तसेच, तुमचा संपूर्ण पत्ता अचूक भरा, जेणेकरून तुमची ऑर्डर योग्य पत्त्यावर पोहोचू शकेल.
+पत्ता चुकीचा असल्यास, त्यासाठी शाखा जबाबदार राहणार नाही."
+                      rows="3"
+                      required></textarea>
+
+            <!-- User Account Status -->
+            <!-- <label>User Account Status</label>
+            <select name="user_account_status" required>
+
+                <option value="">Select Status</option>
+                <option value="Active">Active</option> -->
+                <!-- <option value="Inactive">Inactive</option> -->
+
+            </select>
+
+            <!-- Submit Button -->
+            <button type="submit" class="register-btn">
+                रजिस्टर करा
+            </button>
+
+            <!-- Reset Button -->
+            <button type="reset" class="reset-btn">
+                फॉर्म पुसा
+            </button>
+            <p style="text-align:center;margin:10px;">तुमचे अकाउंट रजिस्टर झाल्यास किवा / आधीच असल्यास इथे क्लिक करून लॉगीन करा 👉🏻
+            <a href="/login">
+                Login
+            </a>
+        </p>
+
+        </form>
+    </div>
+
+</body>
+</html>

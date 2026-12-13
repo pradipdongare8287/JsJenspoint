@@ -1,0 +1,227 @@
+<%-include('header.ejs')%>
+
+<div class="cart-order-container">
+
+    <h2>All Cart Orders</h2>
+
+    <% if (cart_orders.length > 0) { %>
+
+        <% 
+        var grouped_orders = {};
+
+        cart_orders.forEach(function(order) {
+            if (!grouped_orders[order.Order_Group_ID]) {
+                grouped_orders[order.Order_Group_ID] = [];
+            }
+
+            grouped_orders[order.Order_Group_ID].push(order);
+        });
+        %>
+
+        <% Object.values(grouped_orders).forEach(function(items) { 
+
+            var first_order = items[0];
+            var grand_total = 0;
+
+            items.forEach(function(item) {
+                grand_total += Number(item.Product_price) * Number(item.Product_qty);
+            });
+
+        %>
+
+            <div class="cart-order-card">
+
+                <div class="cart-order-header">
+
+                    <div>
+                        <h3><%= first_order.user_name %><br/><br/>
+                            <%= first_order.user_mobile %>
+
+                        </h3>
+                        <a href="tel:+91<%= first_order.user_mobile %>" class="call-btn">
+                                    <i class="fa-solid fa-phone"></i> Call Now <%= first_order.user_name %>
+                        </a>
+                        <a href="https://wa.me/91<%= first_order.user_mobile %>?text=<%= encodeURIComponent(`🙏 *नमस्कार ${first_order.user_name} जी,*\n\nआपण आमच्या *JS JENS POINT* वेबसाइटवरून खरेदी केल्याबद्दल आपले मनःपूर्वक धन्यवाद! ❤️\n\n🛍️ आपली ऑर्डर आम्हाला प्राप्त झाली आहे. ऑर्डर कन्फर्म करण्यासाठी कृपया खालील सूचनांचे पालन करावे.\n\n1️⃣ आपणास आपली ऑर्डर कन्फर्म करायची असल्यास कृपया ऑर्डरची संपूर्ण रक्कम आमच्या दुकानात जमा करावी.\n\n2️⃣ पेमेंट केल्यानंतर कृपया पेमेंटचा स्क्रीनशॉट आम्हाला WhatsApp वर पाठवावा. 📸\n\n3️⃣ पेमेंटची पुष्टी झाल्यानंतर आपली ऑर्डर लवकरात लवकर आपण दिलेल्या पत्त्यावर पाठवण्यात येईल. 🚚\n\n🎁 *विशेष सूचना:* आपल्या ऑर्डरवर कोणतेही अतिरिक्त डिलिव्हरी चार्जेस आकारले जाणार नाहीत. डिलिव्हरी पूर्णपणे मोफत असेल.\n\n📍 आपल्याला डिलिव्हरीचा पत्ता बदलायचा असल्यास कृपया आम्हाला आधीच कळवावे.\n\nआपल्या सहकार्याबद्दल धन्यवाद! 🙏\n\n*JS JENS POINT*\n_आपला विश्वास, आमची जबाबदारी!_ ❤️`) %>"
+                                        class="whatsapp-btn"
+                                        target="_blank">
+
+                                        <span>
+                                            <i class="fa-brands fa-whatsapp"></i>
+                                            WhatsApp <%= first_order.user_name %>
+                                        </span>
+
+                        </a><br/>
+                        
+
+                        <p>
+                            Order ID:
+                            <%= first_order.Order_Group_ID %>
+                        </p>
+
+                        <p>
+                            Order Date:
+                            
+
+                            <%= new Date(first_order.Order_date).toLocaleString('en-IN', {
+                                    timeZone: 'Asia/Kolkata',
+                                    day: '2-digit',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    second: '2-digit',
+                                    hour12: true
+                                }) %>
+
+                        </p>
+
+                        <h4>
+                            Delivery Address :- <%= first_order.user_address %>
+                        </h4>
+
+                        <h4>
+                           Pincode :- <%= first_order.user_pincode %>
+                        </h4>
+                    </div>
+
+                    
+
+                    <div>
+                        <p>
+                            Order Status:
+                            <span class="order-status">
+                                <%= first_order.Order_status %>
+                            </span>
+                        </p>
+
+                        <p>
+                            Payment Status:
+                            <span class="payment-status">
+                                <%= first_order.Payment_status %>
+                            </span>
+                        </p>
+                    </div>
+
+                </div>
+
+                <% items.forEach(function(item) {
+
+                    var imageFolder = '';
+
+                    if (item.Product_type === 'all_product') {
+                        imageFolder = 'products';
+                    }
+                    else if (item.Product_type === 'trending') {
+                        imageFolder = 'trending_products';
+                    }
+                    else if (item.Product_type === 'fashion') {
+                        imageFolder = 'fashion_products';
+                    }
+                    else if (item.Product_type === 'electronics') {
+                        imageFolder = 'electronics_products';
+                    }
+                    else if (item.Product_type === 'beauty') {
+                        imageFolder = 'beauty_products';
+                    }
+
+                %>
+
+                    <div class="cart-product">
+
+                        <a href="/images/ecommerce/<%= imageFolder %>/<%= item.Product_image %>">
+                            
+                            <img
+                            src="/images/ecommerce/<%= imageFolder %>/<%= item.Product_image %>"
+                            alt="<%= item.Product_name %>"
+                        >
+                        </a>
+                        
+
+                        <div class="cart-product-info">
+
+                            <h4><%= item.Product_name %></h4>
+
+                            <p>Category: <%= item.Product_type %></p>
+
+                            <p>Size: <%= item.Product_size %></p>
+
+                            <p>Price: ₹<%= item.Product_price %></p>
+
+                            <p>Quantity: <%= item.Product_qty %></p>
+
+                            <p>
+                                Total:
+                                ₹<%= (Number(item.Product_price) * Number(item.Product_qty)).toFixed(2) %>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                <% }); %>
+                    
+                <div class="order-action-footer">
+
+                <div class="order-action-buttons">
+
+                    <a href="/admin/confirm_card_orderstatus/<%= first_order.Order_Group_ID %>">
+                        <button class="action-btn confirm-btn">
+                            Confirm Order
+                        </button>
+                    </a>
+
+
+                    <a href="/admin/paid_payment_status_cart/<%= first_order.Order_Group_ID %>">
+                        <button onclick="saveScrollPosition()" class="action-btn paid-btn">
+                        Paid
+                    </button>
+                    </a>
+
+                    <a href="/admin/unpaid_payment_status_cart/<%= first_order.Order_Group_ID %>">
+                    <button onclick="saveScrollPosition()" class="action-btn unpaid-btn">
+                        Unpaid
+                    </button>
+                    </a>
+
+                    <a href="/admin/delete_card_order/<%= first_order.Order_Group_ID %>">
+                    <button onclick="saveScrollPosition()" class="action-btn delete-btn">
+                        Delete
+                    </button>
+                    </a>
+
+                </div>
+
+                <h3 class="cart-order-total">
+                    Grand Total: ₹<%= grand_total.toFixed(2) %>
+                </h3>
+
+            </div>
+                
+            </div>
+            
+        <% }); %>
+
+    <% } else { %>
+
+        <h3>No Cart Orders Found!</h3>
+
+    <% } %>
+
+</div>
+
+<script>
+    function saveScrollPosition() {
+        sessionStorage.setItem('orderScrollPosition', window.scrollY);
+    }
+
+    window.addEventListener('load', function () {
+        var scrollPosition = sessionStorage.getItem('orderScrollPosition');
+
+        if (scrollPosition !== null) {
+            window.scrollTo(0, parseInt(scrollPosition));
+            sessionStorage.removeItem('orderScrollPosition');
+        }
+    });
+</script>
+
+<%-include('footer.ejs')%>
