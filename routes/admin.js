@@ -7,7 +7,6 @@ const path = require('path')
 const fs = require('fs')
 var query = require('../database')
 require('dotenv').config();
-const cloudinary = require('../config/cloudinary');
 const jwt = require('jsonwebtoken');
 const console = require('console')
 
@@ -308,13 +307,23 @@ admin.get('/create_owner/:id',async(req,res)=>{
 admin.get('/delete_admin/:id/:img', async (req, res) => {
 
     try {
+
         var id = req.params.id;
         var img = req.params.img;
 
-        // Delete image from Cloudinary
-        await cloudinary.uploader.destroy(
-            `ecommerce/admin_users/${img}`
+        // Delete Image from Local Storage
+        var imagePath = path.join(
+            process.cwd(),
+            'public',
+            'images',
+            'ecommerce',
+            'admin_users',
+            path.basename(img)
         );
+
+        if (fs.existsSync(imagePath)) {
+            fs.unlinkSync(imagePath);
+        }
 
         // Delete admin from database
         var delete_admin = 'DELETE FROM admin_users WHERE Aid=?';
@@ -324,8 +333,10 @@ admin.get('/delete_admin/:id/:img', async (req, res) => {
         res.redirect('/admin/check_admin_user');
 
     } catch (error) {
-        // console.log('Delete Admin Error:', error);
+
+        console.log('Delete Admin Error:', error);
         res.status(500).send('Admin Delete Failed');
+
     }
 
 });
@@ -1034,6 +1045,7 @@ admin.get('/add_category',Login_check,(req,res)=>{
     res.render('admin/add_category_product.ejs')
 })
 
+
 admin.post('/add_category_product', async (req, res) => {
 
     try {
@@ -1046,16 +1058,21 @@ admin.post('/add_category_product', async (req, res) => {
         }
 
         // Generate Unique Image Name
-        var ctegory_product_img = Date.now() + '-' + path.parse(req.files.category_img.name).name;
+        var ctegory_product_img = Date.now() + '-' +
+            path.parse(req.files.category_img.name).name +
+            path.extname(req.files.category_img.name);
 
-        // Upload Image to Cloudinary
-        var upload_result = await cloudinary.uploader.upload(
-            `data:${req.files.category_img.mimetype};base64,${req.files.category_img.data.toString('base64')}`,
-            {
-                folder: 'ecommerce/category_products',
-                public_id: ctegory_product_img
-            }
+        // Save Image to Local Storage
+        var uploadPath = path.join(
+            process.cwd(),
+            'public',
+            'images',
+            'ecommerce',
+            'category_products',
+            ctegory_product_img
         );
+
+        await req.files.category_img.mv(uploadPath);
 
         // Insert Category into MySQL
         var save_product = `
@@ -1074,12 +1091,13 @@ admin.post('/add_category_product', async (req, res) => {
 
     } catch (error) {
 
-        // console.log('Category Product Upload Error:', error);
+        console.log('Category Product Upload Error:', error);
         res.status(500).send('Category Product Upload Failed');
 
     }
 
 });
+
 
 admin.get('/all_categories',Login_check,async(req,res)=>{
     var select_category_product = 'select * from category_product'
@@ -1094,12 +1112,19 @@ admin.get('/delete_category_product/:id/:img', async (req, res) => {
         var id = req.params.id;
         var img = req.params.img;
 
-        // Delete Image from Cloudinary
-        var delete_image = await cloudinary.uploader.destroy(
-            `ecommerce/category_products/${img}`
+        // Delete Image from Local Storage
+        var imagePath = path.join(
+            process.cwd(),
+            'public',
+            'images',
+            'ecommerce',
+            'category_products',
+            path.basename(img)
         );
 
-        // console.log('Category Image Delete:', delete_image.result);
+        if (fs.existsSync(imagePath)) {
+            fs.unlinkSync(imagePath);
+        }
 
         // Delete Product from MySQL
         var delete_product = 'DELETE FROM category_product WHERE cpid = ?';
@@ -1110,7 +1135,7 @@ admin.get('/delete_category_product/:id/:img', async (req, res) => {
 
     } catch (error) {
 
-        // console.log('Category Product Delete Error:', error);
+        console.log('Category Product Delete Error:', error);
         res.status(500).send('Category Product Delete Failed');
 
     }
