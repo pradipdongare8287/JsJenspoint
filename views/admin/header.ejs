@@ -7,7 +7,7 @@
     <title><%=user_name%> User Dashboard</title>
 
     <link rel="stylesheet" href="/admin/style.css">
-    <link rel="icon" type="image/png" href="/images/ecommerce/admin_users/<%= user_Photo %>">
+    <link rel="icon" type="image/png" href="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/admin_users/<%= user_Photo %>">
     <link rel="stylesheet"href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
@@ -115,7 +115,7 @@
     
             <button class="dropdown-btn" onclick="toggleDropdown('cart_order')">
             <span>
-                <i class="fa-solid fa-cart-shopping"></i>
+                <i class="fa fa-shopping-bag"></i>
                 Cart Orders
             </span>
              <span class="live-status-dot"></span>
@@ -236,8 +236,11 @@
 
         <!-- SIDEBAR FOOTER -->
         <div class="sidebar-footer">
+            <a href="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/admin_users/<%= user_Photo %>" target="_blank">
+            <img src="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/admin_users/<%= user_Photo %>" alt="User Photo">
+            </a>
 
-            <img src="/images/ecommerce/admin_users/<%= user_Photo %>" alt="User Photo">
+          
 
             <div class="user-info">
                 <h4><%=user_name%></h4>
@@ -285,7 +288,7 @@
     </div>
 
     <div class="profile-dropdown" style="background:none;" >
-        <img src="/images/ecommerce/admin_users/<%= user_Photo %>" alt="User Photo" onclick="toggleLogout()">
+        <img src="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/admin_users/<%= user_Photo %>" alt="User Photo" onclick="toggleLogout()">
 
         <div id="logoutMenu" class="logout-menu">
             <a href="/admin/logout" style="" title="Logout" onclick="return confirm('Are You Sure Log Out Mr/Ms <%=user_name%>')">

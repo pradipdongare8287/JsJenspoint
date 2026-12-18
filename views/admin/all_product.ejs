@@ -52,10 +52,12 @@
                     </td>
                     
 
-                    <td>
-                        <a href="/images/ecommerce/products/<%= products[i].Product_img %>" target="_blank">
+                                        <td>
+                        <a href="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/products/<%= encodeURIComponent(products[i].Product_img) %>"
+                        target="_blank">
+
                             <img
-                                src="/images/ecommerce/products/<%= products[i].Product_img %>"
+                                src="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/products/<%= encodeURIComponent(products[i].Product_img) %>"
                                 class="product-table-img"
                                 alt="Product">
                         </a>

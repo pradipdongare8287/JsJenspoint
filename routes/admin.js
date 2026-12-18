@@ -10,6 +10,21 @@ require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const console = require('console')
 
+// ==========Clever Cloud===================
+const {
+    S3Client,
+    PutObjectCommand,
+    DeleteObjectCommand
+} = require("@aws-sdk/client-s3");
+
+const r2 = new S3Client({
+    region: "auto",
+    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    credentials: {
+        accessKeyId: process.env.R2_ACCESS_KEY_ID,
+        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
+    }
+});
 // =====================MIDELWARES=====================
 
 admin.use(express.static('public'))
@@ -78,7 +93,7 @@ function Login_check(req, res, next) {
         res.redirect('/admin/login');
     }
 }
- 
+
 // ===============Header DATA==========================
 
 admin.use((req, res, next) => {
@@ -91,7 +106,6 @@ admin.use((req, res, next) => {
 
     next();
 });
-
 
 //=====================================================
 admin.get('/',Login_check,async(req,res)=>{
@@ -189,8 +203,6 @@ admin.get('/',Login_check,async(req,res)=>{
     })
 
 })
-
-
 
 admin.get('/login',(req,res)=>{
     res.render('admin/login_page.ejs')
@@ -345,7 +357,6 @@ admin.get('/add_product',Login_check,(req,res)=>{
     res.render('admin/add_product.ejs')
 })
 
-
 admin.post('/add_new_product', async (req, res) => {
     try {
         var {
@@ -366,30 +377,27 @@ admin.post('/add_new_product', async (req, res) => {
             return res.send('Please select product image');
         }
 
-        // Generate Unique Image Name (With Extension)
+        // Generate Unique Image Name
         var img = Date.now() + '-' +
             path.parse(req.files.product_img.name).name +
             path.extname(req.files.product_img.name);
 
-        // Save Image Locally
-        var uploadPath = path.join(
-            process.cwd(),
-            'public',
-            'images',
-            'ecommerce',
-            'products',
-            img
-        );
-
-        await req.files.product_img.mv(uploadPath);
+        // Upload Image to Cloudflare R2
+        await r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/products/${img}`,
+            Body: req.files.product_img.data,
+            ContentType: req.files.product_img.mimetype
+        }));
 
         // Insert Product Data into MySQL
         var add_product_query = `
             INSERT INTO add_product
             (Product_name, Product_category, Product_status,
             Product_New_price, Product_Old_price,
-            Product_review, Product_rating, Product_img,Product_stock,Product_color,Product_size)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?)
+            Product_review, Product_rating, Product_img,
+            Product_stock, Product_color, Product_size)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         var size_data = JSON.stringify(
@@ -426,8 +434,6 @@ admin.post('/add_new_product', async (req, res) => {
     }
 });
 
-
-
 admin.get('/all_products',Login_check,async(req,res)=>{
     var get_products_query = 'select * from add_product'
     var products = await query(get_products_query)
@@ -439,6 +445,12 @@ admin.get('/delete_product/:id/:img', async (req, res) => {
     try {
         var id = req.params.id;
         var old = req.params.img;
+
+        // Delete Image from Cloudflare R2
+        await r2.send(new DeleteObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/products/${old}`
+        }));
 
         // Delete Image from Local Folder
         var imagePath = path.join(
@@ -457,7 +469,7 @@ admin.get('/delete_product/:id/:img', async (req, res) => {
         // Delete Product from MySQL
         var delete_product = 'DELETE FROM add_product WHERE Pid = ?';
 
-        var delete_pro = await query(delete_product, [id]);
+        await query(delete_product, [id]);
 
         res.redirect('/admin/all_products');
 
@@ -494,29 +506,28 @@ admin.post('/save_trending_product', async (req, res) => {
         }
 
         // Generate Unique Image Name
-            var trending_product_img = Date.now() + '-' +
-                path.parse(req.files.product_img.name).name +
-                path.extname(req.files.product_img.name);
+        var trending_product_img = Date.now() + '-' +
+            path.parse(req.files.product_img.name).name +
+            path.extname(req.files.product_img.name);
 
-            // Save Image Locally
-            var uploadPath = path.join(
-                process.cwd(),
-                'public',
-                'images',
-                'ecommerce',
-                'trending_products',
-                trending_product_img
-            );
+        // Upload Image to Cloudflare R2
+        await r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/trending_products/${trending_product_img}`,
+            Body: req.files.product_img.data,
+            ContentType: req.files.product_img.mimetype
+        }));
 
-            await req.files.product_img.mv(uploadPath);
         // Insert Product into MySQL
         var save_trending_product = `
             INSERT INTO trending_products
             (TProduct_name, TProduct_category, TProduct_discount,
             TProduct_rating, TProduct_review, TProduct_new_price,
-            TProduct_old_price, TProduct_image,Product_stock,TProduct_color,Product_size)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?)
+            TProduct_old_price, TProduct_image, Product_stock,
+            TProduct_color, Product_size)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
+
         var size_data = JSON.stringify(
             Array.isArray(product_size)
                 ? product_size
@@ -524,7 +535,9 @@ admin.post('/save_trending_product', async (req, res) => {
         );
 
         var color_data = JSON.stringify(
-    Array.isArray(product_color) ? product_color : (product_color ? [product_color] : [])
+            Array.isArray(product_color)
+                ? product_color
+                : (product_color ? [product_color] : [])
         );
 
         var save_product = await query(save_trending_product, [
@@ -545,14 +558,13 @@ admin.post('/save_trending_product', async (req, res) => {
 
     } catch (error) {
 
-        // console.log('Trending Product Upload Error:', error);
-        // console.log('Trending Product Upload Error:', error);
+        console.log('Trending Product Upload Error:', error);
+
         res.status(500).send('Trending Product Upload Failed');
 
     }
 
 });
-
 
 admin.get("/manage_trending_product",Login_check,async(req,res)=>{
     var select_trending_product = `select * from trending_products`
@@ -566,6 +578,12 @@ admin.get('/delete_trending_product/:id/:img', async (req, res) => {
 
         var id = req.params.id;
         var img = req.params.img;
+
+        // Delete Image from Cloudflare R2
+        await r2.send(new DeleteObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/trending_products/${img}`
+        }));
 
         // Delete Image from Local Folder
         var imagePath = path.join(
@@ -585,7 +603,7 @@ admin.get('/delete_trending_product/:id/:img', async (req, res) => {
         var delete_trending_product =
             'DELETE FROM trending_products WHERE tpid = ?';
 
-        var delete_t_product = await query(delete_trending_product, [id]);
+        await query(delete_trending_product, [id]);
 
         res.redirect('/admin/manage_trending_product');
 
@@ -623,46 +641,41 @@ admin.post('/add_new_fashion_product', async (req, res) => {
         if (!req.files || !req.files.fashion_product_img) {
             return res.send('Please select fashion product image');
         }
-        // Generate Unique Image Name
-        // var img = Date.now() + '-' + path.parse(req.files.fashion_product_img.name).name;
 
         // Generate Unique Image Name
         var img = Date.now() + '-' +
             path.parse(req.files.fashion_product_img.name).name +
             path.extname(req.files.fashion_product_img.name);
 
-        // Save Image Locally
-        var uploadPath = path.join(
-            process.cwd(),
-            'public',
-            'images',
-            'ecommerce',
-            'fashion_products',
-            img
-        );
+        // Upload Image to Cloudflare R2
+        await r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/fashion_products/${img}`,
+            Body: req.files.fashion_product_img.data,
+            ContentType: req.files.fashion_product_img.mimetype
+        }));
 
-        await req.files.fashion_product_img.mv(uploadPath);
         // Insert Fashion Product into MySQL
         var Save_fashion_product = `
             INSERT INTO fashion_product
             (fashion_product_name, fashion_product_category,
             fashion_product_status, fashion_product_rating,
             fashion_product_reviews, fashion_product_new_price,
-            fashion_product_old_price, fashion_product_img,Product_stock,Product_color,Product_size)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?,?)
+            fashion_product_old_price, fashion_product_img,
+            Product_stock, Product_color, Product_size)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         var size_data = JSON.stringify(
-    Array.isArray(product_size)
-        ? product_size
-        : (product_size ? [product_size] : [])
+            Array.isArray(product_size)
+                ? product_size
+                : (product_size ? [product_size] : [])
         );
-        
 
         var color_data = JSON.stringify(
-    Array.isArray(product_color)
-        ? product_color
-        : (product_color ? [product_color] : [])
+            Array.isArray(product_color)
+                ? product_color
+                : (product_color ? [product_color] : [])
         );
 
         var fashion_product = await query(Save_fashion_product, [
@@ -684,11 +697,12 @@ admin.post('/add_new_fashion_product', async (req, res) => {
     } catch (error) {
 
         console.log('Fashion Product Upload Error:', error);
-        res.status(500).send('Fashion Product Upload Failed',error);
+        res.status(500).send('Fashion Product Upload Failed');
 
     }
 
 });
+
 admin.get('/manage_fashion_product',Login_check,async(req,res)=>{
     var select_fashion_product = 'select * from fashion_product'
     var product = await query(select_fashion_product)
@@ -699,6 +713,12 @@ admin.get('/delete_fashion_product/:id/:img', async (req, res) => {
     try {
         var id = req.params.id;
         var old_img = req.params.img;
+
+        // Delete Image from Cloudflare R2
+        await r2.send(new DeleteObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/fashion_products/${old_img}`
+        }));
 
         // Delete Image from Local Storage
         var imagePath = path.join(
@@ -718,7 +738,7 @@ admin.get('/delete_fashion_product/:id/:img', async (req, res) => {
         var delete_fashion_product =
             'DELETE FROM fashion_product WHERE fid = ?';
 
-        var deletee = await query(delete_fashion_product, [id]);
+        await query(delete_fashion_product, [id]);
 
         res.redirect('/admin/manage_fashion_product');
 
@@ -733,7 +753,6 @@ admin.get('/delete_fashion_product/:id/:img', async (req, res) => {
 admin.get('/add_category_product',Login_check,(req,res)=>{
     res.render('admin/add_category_product.ejs')
 })
-
 
 admin.get('/add_electrounics_product',Login_check,(req,res)=>{
     res.render('admin/add_electronics_product.ejs')
@@ -764,24 +783,17 @@ admin.post('/add_new_electronics_product', async (req, res) => {
         }
 
         // Generate Unique Image Name
-        // var img = Date.now() + '-' + path.parse(req.files.product_img.name).name;
-
-        // Generate Unique Image Name
         var img = Date.now() + '-' +
             path.parse(req.files.product_img.name).name +
             path.extname(req.files.product_img.name);
 
-        // Save Image Locally
-        var uploadPath = path.join(
-            process.cwd(),
-            'public',
-            'images',
-            'ecommerce',
-            'electronics_products',
-            img
-        );
-
-        await req.files.product_img.mv(uploadPath);
+        // Upload Image to Cloudflare R2
+        await r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/electronics_products/${img}`,
+            Body: req.files.product_img.data,
+            ContentType: req.files.product_img.mimetype
+        }));
 
         // Insert Electronics Product into MySQL
         var save_electronic_product = `
@@ -789,21 +801,22 @@ admin.post('/add_new_electronics_product', async (req, res) => {
             (Eproduct_status, Eproduct_category, Eproduct_name,
             Eproduct_brand, Eproduct_rating, Eproduct_reviews,
             Eproduct_new_price, Eproduct_old_price,
-            Eproduct_description, Eprodcut_img ,Product_stock,Product_color,Product_size)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?,?)
+            Eproduct_description, Eprodcut_img,
+            Product_stock, Product_color, Product_size)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         var size_data = JSON.stringify(
-    Array.isArray(product_size)
-        ? product_size
-        : (product_size ? [product_size] : [])
-            );
+            Array.isArray(product_size)
+                ? product_size
+                : (product_size ? [product_size] : [])
+        );
 
         var color_data = JSON.stringify(
-    Array.isArray(product_color)
-        ? product_color
-        : (product_color ? [product_color] : [])
-            );
+            Array.isArray(product_color)
+                ? product_color
+                : (product_color ? [product_color] : [])
+        );
 
         var save_e_product = await query(save_electronic_product, [
             product_status,
@@ -825,13 +838,12 @@ admin.post('/add_new_electronics_product', async (req, res) => {
 
     } catch (error) {
 
-        // console.log('Electronics Product Upload Error:', error);
+        console.log('Electronics Product Upload Error:', error);
         res.status(500).send('Electronics Product Upload Failed');
 
     }
 
 });
-
 
 admin.get('/manage_electronics_product',Login_check,async(req,res)=>{
     var all_electronics_prodcut = 'select * from electronics_products'
@@ -845,6 +857,12 @@ admin.get('/delete_electronics_product/:id/:img', async (req, res) => {
 
         var id = req.params.id;
         var img = req.params.img;
+
+        // Delete Image from Cloudflare R2
+        await r2.send(new DeleteObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/electronics_products/${img}`
+        }));
 
         // Delete Image from Local Storage
         var imagePath = path.join(
@@ -905,20 +923,18 @@ admin.post('/add_new_beauty_product', async (req, res) => {
             return res.send('Please select beauty product image');
         }
 
-                // Generate Unique Image Name
+        // Generate Unique Image Name
         var img = Date.now() + '-' +
             path.parse(req.files.product_img.name).name +
             path.extname(req.files.product_img.name);
-        // Save Image Locally
-        var uploadPath = path.join(
-            process.cwd(),
-            'public',
-            'images',
-            'ecommerce',
-            'beauty_products',
-            img
-        );
-            await req.files.product_img.mv(uploadPath);
+
+        // Upload Image to Cloudflare R2
+        await r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/beauty_products/${img}`,
+            Body: req.files.product_img.data,
+            ContentType: req.files.product_img.mimetype
+        }));
 
         // Insert Beauty Product into MySQL
         var save_beauti_product = `
@@ -926,21 +942,21 @@ admin.post('/add_new_beauty_product', async (req, res) => {
             (product_name, product_brand, product_category, Product_Status,
             product_rating, product_reviews, product_new_price,
             product_old_price, product_quantity, product_description,
-            Prdouct_image,Product_stock,Product_color,Product_size)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?,?)
+            Prdouct_image, Product_stock, Product_color, Product_size)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         var size_data = JSON.stringify(
-    Array.isArray(product_size)
-        ? product_size
-        : (product_size ? [product_size] : [])
-            );
+            Array.isArray(product_size)
+                ? product_size
+                : (product_size ? [product_size] : [])
+        );
 
-            var color_data = JSON.stringify(
-    Array.isArray(product_color)
-        ? product_color
-        : (product_color ? [product_color] : [])
-            );
+        var color_data = JSON.stringify(
+            Array.isArray(product_color)
+                ? product_color
+                : (product_color ? [product_color] : [])
+        );
 
         var save_query = await query(save_beauti_product, [
             product_name,
@@ -958,11 +974,12 @@ admin.post('/add_new_beauty_product', async (req, res) => {
             color_data,
             size_data
         ]);
+
         res.redirect('/admin/add_beauty_product');
 
     } catch (error) {
 
-        // console.log('Beauty Product Upload Error:', error);
+        console.log('Beauty Product Upload Error:', error);
         res.status(500).send('Beauty Product Upload Failed');
 
     }
@@ -981,6 +998,12 @@ admin.get('/delete_beauty_product/:id/:img', async (req, res) => {
 
         var id = req.params.id;
         var img = req.params.img;
+
+        // Delete Image from Cloudflare R2
+        await r2.send(new DeleteObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/beauty_products/${img}`
+        }));
 
         // Delete Image from Local Storage
         var imagePath = path.join(
@@ -1045,7 +1068,6 @@ admin.get('/add_category',Login_check,(req,res)=>{
     res.render('admin/add_category_product.ejs')
 })
 
-
 admin.post('/add_category_product', async (req, res) => {
 
     try {
@@ -1097,7 +1119,6 @@ admin.post('/add_category_product', async (req, res) => {
     }
 
 });
-
 
 admin.get('/all_categories',Login_check,async(req,res)=>{
     var select_category_product = 'select * from category_product'
@@ -1250,8 +1271,6 @@ admin.get('/add_new_admin_user_product',Login_check,(req,res)=>{
     res.render('admin/add_admin_user.ejs',{msg: req.session.msg})
 })
 
-
-
 admin.post('/save_admin_user', async (req, res) => {
 
     try {
@@ -1288,17 +1307,13 @@ admin.post('/save_admin_user', async (req, res) => {
             path.parse(req.files.admin_img.name).name +
             path.extname(req.files.admin_img.name);
 
-        // Save Admin Image to Local Storage
-        var uploadPath = path.join(
-            process.cwd(),
-            'public',
-            'images',
-            'ecommerce',
-            'admin_users',
-            admin_img
-        );
-
-        await req.files.admin_img.mv(uploadPath);
+        // Upload Admin Image to Cloudflare R2
+        await r2.send(new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: `ecommerce/admin_users/${admin_img}`,
+            Body: req.files.admin_img.data,
+            ContentType: req.files.admin_img.mimetype
+        }));
 
         // Save Admin Data into MySQL
         var save_user = `
@@ -1331,15 +1346,12 @@ admin.post('/save_admin_user', async (req, res) => {
 
 });
 
-
 admin.get('/profile',async(req,res)=>{
     var id = req.session.admin_id
     var select_admin = 'select * from admin_users where Aid = ?'
     var update_admin = await query(select_admin,[id])
     res.render('admin/update_admin.ejs',{admin:update_admin[0]})
 })
-
-
 
 admin.post('/update_admin_user/:id', async (req, res) => {
 
@@ -1373,23 +1385,19 @@ admin.post('/update_admin_user/:id', async (req, res) => {
 
         var new_img = old_admin_img;
 
-        // Upload New Image to Local Storage
+        // Upload New Image to Cloudflare R2
         if (req.files && req.files.admin_img) {
 
             new_img = Date.now() + '-' +
                 path.parse(req.files.admin_img.name).name +
                 path.extname(req.files.admin_img.name);
 
-            var uploadPath = path.join(
-                process.cwd(),
-                'public',
-                'images',
-                'ecommerce',
-                'admin_users',
-                new_img
-            );
-
-            await req.files.admin_img.mv(uploadPath);
+            await r2.send(new PutObjectCommand({
+                Bucket: process.env.R2_BUCKET_NAME,
+                Key: `ecommerce/admin_users/${new_img}`,
+                Body: req.files.admin_img.data,
+                ContentType: req.files.admin_img.mimetype
+            }));
         }
 
         // Update Admin Database
@@ -1416,23 +1424,14 @@ admin.post('/update_admin_user/:id', async (req, res) => {
             id
         ]);
 
-        // Delete Old Image from Local Storage
+        // Delete Old Image from Cloudflare R2
         if (req.files && req.files.admin_img && old_admin_img) {
 
-            var oldImagePath = path.join(
-                process.cwd(),
-                'public',
-                'images',
-                'ecommerce',
-                'admin_users',
-                path.basename(old_admin_img)
-            );
-
-            if (fs.existsSync(oldImagePath)) {
-                fs.unlinkSync(oldImagePath);
-            }
+            await r2.send(new DeleteObjectCommand({
+                Bucket: process.env.R2_BUCKET_NAME,
+                Key: `ecommerce/admin_users/${path.basename(old_admin_img)}`
+            }));
         }
-
         res.redirect('/admin/profile');
 
     } catch (error) {
@@ -1499,8 +1498,6 @@ STR_TO_DATE(orders.Order_date, '%Y-%m-%d %H:%i:%s') < CURDATE() + INTERVAL 1 DAY
     // console.log(orders)
     res.render('admin/today_orders.ejs',{today_all_orders:orders})
 })
-
-
 
 admin.get('/confirm_order',Login_check,async(req,res)=>{
       var confirm_order = `
@@ -1603,7 +1600,6 @@ admin.get('/dispatched_order',Login_check,async(req,res)=>{
     res.render('admin/dispatched_orders.ejs',{today_dispatched_order:orders})
 
 })
-
 
 admin.get('/all_carts_order', async (req, res) => {
     try {
@@ -1748,8 +1744,6 @@ admin.get('/delete_user/:id',async(req,res)=>{
     res.redirect(req.get('Referrer') || '/admin');
 })
 
-
-
 admin.get('/update_payment_status/:id',async(req,res)=>{
     var id = req.params.id
     // res.send(id)
@@ -1764,7 +1758,6 @@ admin.get('/update_payment_status/:id',async(req,res)=>{
     }
 
 })
-
 
 admin.get('/unpaid_payment_status/:id',async(req,res)=>{
      var id = req.params.id

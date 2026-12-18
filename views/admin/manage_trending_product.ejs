@@ -52,9 +52,9 @@
                     </td>
 
                     <td>
-                        <a href="/images/ecommerce/trending_products/<%= tproducts[i].TProduct_image %>" target="_blank">
+                        <a href="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/trending_products/<%= tproducts[i].TProduct_image %>" target="_blank">
                             <img
-                                src="/images/ecommerce/trending_products/<%= tproducts[i].TProduct_image %>"
+                                src="https://pub-4d99800fd4864ee48837afa40af662ba.r2.dev/ecommerce/trending_products/<%= tproducts[i].TProduct_image %>"
                                 class="product-table-img"
                                 alt="Product">
                         </a>
@@ -82,24 +82,23 @@
 
                     <td class="old-price"><%=tproducts[i].TProduct_old_price %></td>
                     <td>
-                        <% 
-                            var colors = [];
-                            try {
-                                colors = JSON.parse(tproducts[i].TProduct_color || '[]');
-                            } catch (e) {
-                                colors = [];
-                            }
-                        %>
+                    <% 
+                        var sizes = [];
+                        try {
+                            sizes = JSON.parse(tproducts[i].Product_size || '[]');
+                        } catch (e) {
+                            sizes = [];
+                        }
+                    %>
 
-                        <% colors.forEach(function(color) { %>
+                    <% sizes.forEach(function(size) { %>
 
-                            <span style="display:inline-block; background:#e8e8e8; color:#222; padding:4px 9px; margin:3px; border-radius:6px; font-size:12px;">
-                                <%= color %>
-                            </span>
+                        <span style="display:inline-block; background:#e8e8e8; color:#222; padding:4px 9px; margin:3px; border-radius:6px; font-size:12px;">
+                            <%= size %>
+                        </span>
 
-                        <% }) %>
+                    <% }) %>
                     </td>
-                    
 
                     <td>
                         <div class="product-action-buttons">
